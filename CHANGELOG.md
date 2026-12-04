@@ -53,3 +53,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Unit tests for booking, compliance, invoices, tracking and licenses, plus a widget smoke test.
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
+
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/abdulhafiz0-0/Software_pm/releases/tag/v0.1.0
