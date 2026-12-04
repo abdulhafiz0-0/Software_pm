@@ -8,6 +8,7 @@ enum AppTab {
   drivers('Drivers', Icons.badge_outlined, Icons.badge),
   hours('Driver hours', Icons.schedule_outlined, Icons.schedule),
   invoices('Invoices', Icons.receipt_long_outlined, Icons.receipt_long),
+  reports('Reports', Icons.bar_chart_outlined, Icons.bar_chart),
   tracking('Live tracking', Icons.map_outlined, Icons.map);
 
   final String label;

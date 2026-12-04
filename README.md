@@ -50,6 +50,7 @@ flutter test
 | 6 | Driver hours log with **legal-limit warnings** | **FR-07**, **NFR-03** | `hours_screen.dart` |
 | 7 | Invoice generated from bookings (button-triggered) | **FR-06** | `invoices_screen.dart` |
 | 8 | Live tracking map with a moving shuttle + rider notifications | FR-08 (simulated) | `tracking_screen.dart` |
+| 9 | Monthly ridership report: rides, riders and seat occupancy per route, rides per day and per department | **FR-05** | `reports_screen.dart` |
 
 Full mapping to Jira tickets and tests: [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md)
 
@@ -60,7 +61,7 @@ Full mapping to Jira tickets and tests: [`docs/REQUIREMENTS_TRACEABILITY.md`](do
 - **Encryption (NFR-01)** – cannot be shown visually; the plan is in [`docs/SECURITY_NOTES.md`](docs/SECURITY_NOTES.md).
 
 ### Left out for now
-Monthly ridership report (FR-05) · 5-minute last-known-location memory (NFR-02) · real payments · rider/driver accounts.
+5-minute last-known-location memory (NFR-02) · real payments · rider/driver accounts.
 
 ---
 
@@ -79,6 +80,7 @@ lib/
 │   ├── compliance_service.dart   # NFR-03 legal limits
 │   ├── invoice_service.dart      # FR-06
 │   ├── notification_service.dart # FR-08 (simulated)
+│   ├── ridership_report_service.dart # FR-05 monthly report
 │   ├── tracking_simulator.dart   # simulated GPS
 │   └── nav_controller.dart
 ├── screens/                  # one file per screen
