@@ -10,6 +10,16 @@ apply.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-04
+
+### Added
+- `.gitignore` for Flutter tooling, build output, test coverage, logs, secrets, editor and OS
+  files. `pubspec.lock` stays tracked so everyone uses the same dependency versions (KAN-41).
+
+### Removed
+- Generated files that were committed by mistake are no longer tracked: `build/`, `.dart_tool/`
+  and `.flutter-plugins-dependencies`. They stay on disk; run `flutter pub get` after pulling.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
@@ -85,6 +95,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
   team split and test plan.
 
 [Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...HEAD
+[0.5.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
