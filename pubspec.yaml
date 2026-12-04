@@ -3,7 +3,7 @@ description: >-
   RideLine - company shuttle management for organizers.
   CS363 Software Project Management - midterm prototype (Team Bonjour).
 publish_to: 'none'
-version: 0.1.1+2
+version: 0.2.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
