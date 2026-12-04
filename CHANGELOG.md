@@ -3,9 +3,12 @@
 All notable changes to RideLine are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
-match `version:` in `pubspec.yaml`. Record pending changes under **Unreleased**, then replace that
-heading with the release version and date when publishing. Name the requirement IDs (FR-xx, NFR-xx)
-or Jira key (RL-xx) where they apply.
+match `version:` in `pubspec.yaml`. Record pending changes under **Unreleased**. Keep that heading
+at the top even when it is empty: when publishing, add a new version heading with the date below it
+and move the entries there. Name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they
+apply.
+
+## [Unreleased]
 
 ## [0.5.0] - 2026-12-04
 
@@ -81,6 +84,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
