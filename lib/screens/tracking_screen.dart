@@ -15,8 +15,6 @@ import '../utils/format.dart';
 import '../widgets/app_card.dart';
 import '../widgets/page_header.dart';
 import '../widgets/responsive_grid.dart';
-import '../widgets/responsive_grid.dart';
-import '../widgets/responsive_grid.dart';
 import '../widgets/schematic_map.dart';
 import '../widgets/status_pill.dart';
 
