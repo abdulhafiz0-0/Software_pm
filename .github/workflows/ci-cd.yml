@@ -49,6 +49,9 @@ jobs:
       - run: flutter build web --release --base-href /Software_pm/
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: build/web
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
