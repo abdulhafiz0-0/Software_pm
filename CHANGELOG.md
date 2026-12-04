@@ -8,6 +8,12 @@ and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they appl
 
 ## [Unreleased]
 
+### Added
+- Monthly ridership report on a new **Reports** page (FR-05): rides, riders, seat occupancy and
+  cancellations for one month, with a line per route, rides per service day and rides by
+  department. Counted from seat bookings up to today; a month picker goes back to when the
+  first route started.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
