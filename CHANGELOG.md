@@ -12,6 +12,14 @@ and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they appl
 - Retain and restore each shuttle's last known location for up to five minutes, and indicate when
   the location is no longer available (NFR-02).
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- Monthly ridership report on a new **Reports** page (FR-05): rides, riders, seat occupancy and
+  cancellations for one month, with a line per route, rides per service day and rides by
+  department. Counted from seat bookings up to today; a month picker goes back to when the
+  first route started.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -63,7 +71,8 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulhafiz0-0/Software_pm/releases/tag/v0.1.0
