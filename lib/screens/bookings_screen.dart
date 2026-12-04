@@ -28,6 +28,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
   String? _routeId;
   late DateTime _date;
   Timer? _ticker;
+  String _query = '';
 
   @override
   void initState() {
@@ -261,6 +262,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
 
     final bookings = state.activeBookings(route.id, _date)..sort((a, b) => a.seatNumber.compareTo(b.seatNumber));
     final taken = {for (final b in bookings) b.seatNumber: b};
+    final query = _query.trim().toLowerCase();
+    final shown = bookings.where((b) => state.employeeById(b.employeeId).name.toLowerCase().contains(query)).toList();
     final cancelledToday = state.bookings
         .where((b) => !b.isActive && b.routeId == route.id && Fmt.sameDay(b.date, _date) && state.releasedSeats.containsKey(b.id))
         .toList();
@@ -368,10 +371,19 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 children: [
                   Text('Passengers (${bookings.length})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 8),
+                  TextFormField(
+                    key: const Key('booking_search'),
+                    initialValue: _query,
+                    decoration: const InputDecoration(labelText: 'Search by employee name', prefixIcon: Icon(Icons.search)),
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                  const SizedBox(height: 8),
                   if (bookings.isEmpty)
                     const EmptyState(icon: Icons.event_seat_outlined, title: 'No bookings', message: 'Tap a free seat to book.')
+                  else if (shown.isEmpty)
+                    const EmptyState(icon: Icons.search_off, title: 'No match', message: 'No passenger has that name.')
                   else
-                    for (final b in bookings) _passengerTile(state, route, b),
+                    for (final b in shown) _passengerTile(state, route, b),
                   if (cancelledToday.isNotEmpty) ...[
                     const Divider(height: 24),
                     const Text('Cancelled this session', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted)),
