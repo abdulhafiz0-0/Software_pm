@@ -8,6 +8,10 @@ and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they appl
 
 ## [Unreleased]
 
+### Added
+- Retain and restore each shuttle's last known location for up to five minutes, and indicate when
+  the location is no longer available (NFR-02).
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

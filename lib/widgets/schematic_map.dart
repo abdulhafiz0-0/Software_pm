@@ -7,8 +7,8 @@ import '../theme/app_theme.dart';
 /// for the real map tiles, and as a clean view for slides.
 class SchematicMap extends StatelessWidget {
   final List<Stop> stops;
-  final double busLat;
-  final double busLng;
+  final double? busLat;
+  final double? busLng;
   final int nextStopIndex;
 
   const SchematicMap({
@@ -33,8 +33,8 @@ class SchematicMap extends StatelessWidget {
 
 class _RoutePainter extends CustomPainter {
   final List<Stop> stops;
-  final double busLat;
-  final double busLng;
+  final double? busLat;
+  final double? busLng;
   final int nextStopIndex;
 
   _RoutePainter(this.stops, this.busLat, this.busLng, this.nextStopIndex);
@@ -112,10 +112,12 @@ class _RoutePainter extends CustomPainter {
     }
 
     // Bus
-    final bus = project(busLat, busLng);
-    canvas.drawCircle(bus, 18, Paint()..color = AppColors.accent.withAlpha(60));
-    canvas.drawCircle(bus, 11, Paint()..color = AppColors.accent);
-    canvas.drawCircle(bus, 4, Paint()..color = Colors.white);
+    if (busLat != null && busLng != null) {
+      final bus = project(busLat!, busLng!);
+      canvas.drawCircle(bus, 18, Paint()..color = AppColors.accent.withAlpha(60));
+      canvas.drawCircle(bus, 11, Paint()..color = AppColors.accent);
+      canvas.drawCircle(bus, 4, Paint()..color = Colors.white);
+    }
   }
 
   @override

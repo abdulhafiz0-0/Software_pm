@@ -35,6 +35,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
   late String _routeId;
   TrackingSimulator? _sim;
   Timer? _timer;
+  Timer? _locationExpiryTimer;
   double _speed = 1; // 1x = one route-minute every ~0.8 s
   bool _realMap = true;
   final Set<String> _notifiedStops = {};
@@ -52,6 +53,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _locationExpiryTimer?.cancel();
     super.dispose();
   }
 
@@ -62,6 +64,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
     _lastAlert = null;
     final route = state.routeById(_routeId);
     _sim = (route == null || route.stops.length < 2) ? null : TrackingSimulator(route);
+    _scheduleLocationExpiry();
+  }
+
+  void _scheduleLocationExpiry() {
+    _locationExpiryTimer?.cancel();
+    final sim = _sim;
+    final expiresAt = sim?.locationExpiresAt;
+    if (expiresAt == null) return;
+    final remaining = expiresAt.difference(DateTime.now());
+    if (remaining.isNegative) return;
+    _locationExpiryTimer = Timer(remaining, () {
+      if (mounted) setState(() {});
+    });
   }
 
   bool get _running => _timer != null;
@@ -70,12 +85,14 @@ class _TrackingScreenState extends State<TrackingScreen> {
     if (_sim == null) return;
     if (_sim!.finished) _sim!.reset();
     _timer = Timer.periodic(_tickEvery, (_) => _onTick());
+    _locationExpiryTimer?.cancel();
     setState(() {});
   }
 
   void _pause() {
     _timer?.cancel();
     _timer = null;
+    _scheduleLocationExpiry();
     setState(() {});
   }
 
@@ -87,6 +104,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
     if (sim.finished) {
       _timer?.cancel();
       _timer = null;
+      _scheduleLocationExpiry();
     }
     setState(() {});
   }
@@ -138,7 +156,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
     final sim = _sim!;
     final route = sim.route;
     final (lat, lng) = sim.position;
+    final lastKnownAt = sim.lastKnownAt;
+    final locationAge = lastKnownAt == null ? null : DateTime.now().difference(lastKnownAt);
+    final hasRecentLocation = locationAge != null;
+    final showInitialPosition = sim.progress == 0 && !sim.finished && !hasRecentLocation;
     final driver = state.driverById(route.driverId);
+    final locationStatus = _running
+        ? 'LIVE · simulated GPS'
+        : sim.progress == 0 && !sim.finished
+            ? 'Ready · simulated GPS'
+            : locationAge == null
+                ? 'Location unavailable'
+                : '${sim.finished ? 'Arrived · ' : ''}Last known · '
+                    '${_formatLocationAge(locationAge)}';
 
     final controls = AppCard(
       child: Wrap(
@@ -208,8 +238,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
         children: [
           Positioned.fill(
             child: _realMap
-                ? _RealMap(key: ValueKey(route.id), route: route, busLat: lat, busLng: lng, nextStop: sim.nextStopIndex)
-                : SchematicMap(stops: route.stops, busLat: lat, busLng: lng, nextStopIndex: sim.nextStopIndex),
+                ? _RealMap(
+                    key: ValueKey(route.id),
+                    route: route,
+                    busLat: hasRecentLocation || showInitialPosition ? lat : null,
+                    busLng: hasRecentLocation || showInitialPosition ? lng : null,
+                    nextStop: sim.nextStopIndex,
+                  )
+                : SchematicMap(
+                    stops: route.stops,
+                    busLat: hasRecentLocation || showInitialPosition ? lat : null,
+                    busLng: hasRecentLocation || showInitialPosition ? lng : null,
+                    nextStopIndex: sim.nextStopIndex,
+                  ),
           ),
           Positioned(
             left: 12,
@@ -224,10 +265,14 @@ class _TrackingScreenState extends State<TrackingScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.circle, size: 10, color: _running ? AppColors.accent : AppColors.textMuted),
+                  Icon(
+                    Icons.circle,
+                    size: 10,
+                    color: hasRecentLocation ? (_running ? AppColors.accent : AppColors.textMuted) : AppColors.danger,
+                  ),
                   const SizedBox(width: 6),
                   Text(
-                    _running ? 'LIVE · simulated GPS' : (sim.finished ? 'Arrived' : 'Paused · simulated GPS'),
+                    locationStatus,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                   ),
                 ],
@@ -250,8 +295,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
       children: [
         const PageHeader(
           title: 'Live tracking',
-          subtitle: 'Shuttle position on the map. Riders get a text/email 10 minutes before arrival.',
-          requirementIds: ['FR-08'],
+          subtitle: 'Last known location is kept for 5 minutes. Riders get a text/email 10 minutes before arrival.',
+          requirementIds: ['FR-08', 'NFR-02'],
         ),
         controls,
         const SizedBox(height: 16),
@@ -283,13 +328,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
       ],
     );
   }
+
+  String _formatLocationAge(Duration age) {
+    if (age.inSeconds < 60) return 'just now';
+    final minutes = age.inMinutes;
+    return '$minutes min${minutes == 1 ? '' : 's'} ago';
+  }
 }
 
 /// Real OpenStreetMap tiles via flutter_map (needs internet).
 class _RealMap extends StatelessWidget {
   final ShuttleRoute route;
-  final double busLat;
-  final double busLng;
+  final double? busLat;
+  final double? busLng;
   final int nextStop;
 
   const _RealMap({
@@ -343,20 +394,21 @@ class _RealMap extends StatelessWidget {
                       ),
                     ),
                   ),
-                Marker(
-                  point: LatLng(busLat, busLng),
-                  width: 46,
-                  height: 46,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8)],
+                if (busLat != null && busLng != null)
+                  Marker(
+                    point: LatLng(busLat!, busLng!),
+                    width: 46,
+                    height: 46,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3),
+                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 8)],
+                      ),
+                      child: const Icon(Icons.directions_bus, color: Colors.white, size: 22),
                     ),
-                    child: const Icon(Icons.directions_bus, color: Colors.white, size: 22),
                   ),
-                ),
               ],
             ),
           ],

@@ -10,7 +10,7 @@ Run `flutter test`.
 | `test/services/booking_test.dart` | FR-01 create route · FR-02 book / change / double-booking / full shuttle · FR-03 seat freed · FR-04 assign / switch / warning |
 | `test/services/compliance_service_test.dart` | FR-07, NFR-03 daily, weekly and rest limits |
 | `test/services/invoice_service_test.dart` | FR-06 billing period, cancelled seats not billed, VAT |
-| `test/services/tracking_and_license_test.dart` | Simulated GPS movement · FR-08 messages · NFR-04 30-day warning |
+| `test/services/tracking_and_license_test.dart` | Simulated GPS movement · FR-08 messages · NFR-02 location retention · NFR-04 30-day warning |
 | `test/widget_test.dart` | Login error, login → dashboard, license banner visible |
 
 ## Manual test cases
@@ -37,6 +37,7 @@ Run `flutter test`.
 | TC-18 | FR-08 | Start trip on Live tracking | Marker moves; “Notification sent” appears near stops | ☐ |
 | TC-19 | — | Switch Map → Simple | Drawn route with moving shuttle | ☐ |
 | TC-20 | — | Resize window to phone width | Menu becomes a drawer, no overflow | ☐ |
+| TC-21 | NFR-02 | Start a trip, pause it, and reopen Live tracking within 5 minutes; then wait over 5 minutes | Recent position is restored with its age; after expiry the shuttle marker is hidden and location is unavailable | ☐ |
 
 ## Bug log
 | # | Found by | Screen | Description | Severity | Status |
