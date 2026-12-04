@@ -41,6 +41,50 @@ void main() {
       expect(sim.position, (41.2, 69.2));
       expect(sim.nextStopIndex, 3);
     });
+
+    test('restores a recent location but discards it after five minutes', () {
+      var now = DateTime(2026, 1, 1, 8);
+      final cachedRoute = ShuttleRoute(
+        id: 'nfr02-cache-test',
+        name: route.name,
+        stops: route.stops,
+        weekdays: route.weekdays,
+        startDate: route.startDate,
+        endDate: route.endDate,
+        capacity: route.capacity,
+        pricePerSeat: route.pricePerSeat,
+      );
+      final first = TrackingSimulator(cachedRoute, clock: () => now)..tick(5);
+
+      now = now.add(const Duration(minutes: 5));
+      final restored = TrackingSimulator(cachedRoute, clock: () => now);
+      expect(restored.progress, 5);
+      expect(restored.position, first.position);
+      expect(restored.hasRecentLocation, isTrue);
+
+      now = now.add(const Duration(seconds: 1));
+      final expired = TrackingSimulator(cachedRoute, clock: () => now);
+      expect(expired.progress, 0);
+      expect(expired.hasRecentLocation, isFalse);
+    });
+
+    test('marks a paused location unavailable after the retention window', () {
+      var now = DateTime(2026, 1, 1, 8);
+      final cachedRoute = ShuttleRoute(
+        id: 'nfr02-expiry-test',
+        name: route.name,
+        stops: route.stops,
+        weekdays: route.weekdays,
+        startDate: route.startDate,
+        endDate: route.endDate,
+        capacity: route.capacity,
+        pricePerSeat: route.pricePerSeat,
+      );
+      final sim = TrackingSimulator(cachedRoute, clock: () => now)..tick(5);
+
+      now = now.add(const Duration(minutes: 5, seconds: 1));
+      expect(sim.hasRecentLocation, isFalse);
+    });
   });
 
   group('FR-08 notifications (simulated)', () {

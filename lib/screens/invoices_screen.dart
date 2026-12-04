@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/models.dart';
@@ -8,8 +9,6 @@ import '../utils/format.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/page_header.dart';
-import '../widgets/responsive_grid.dart';
-import '../widgets/responsive_grid.dart';
 import '../widgets/responsive_grid.dart';
 import '../widgets/status_pill.dart';
 
@@ -148,7 +147,25 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
             ),
           )
         else
-          _InvoiceDocument(invoice: invoice),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                key: const Key('copy_invoice'),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: _invoiceText(invoice)));
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Invoice ${invoice.number} copied to clipboard')),
+                  );
+                },
+                icon: const Icon(Icons.copy),
+                label: const Text('Copy invoice'),
+              ),
+              const SizedBox(height: 8),
+              _InvoiceDocument(invoice: invoice),
+            ],
+          ),
         if (state.invoices.length > 1) ...[
           const SizedBox(height: 18),
           const Text('Invoice history', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -173,6 +190,27 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       ],
     );
   }
+}
+
+String _invoiceText(Invoice invoice) {
+  final lines = <String>[
+    'RideLine — INVOICE ${invoice.number}',
+    'Issued: ${Fmt.date(invoice.createdAt)}',
+    'Billing period: ${Fmt.date(invoice.periodStart)} – ${Fmt.date(invoice.periodEnd)}',
+    'Seats billed: ${invoice.totalSeats}',
+    '',
+    'Route | Seats | Unit price | Amount',
+  ];
+  for (final line in invoice.lines) {
+    lines.add('${line.routeName} | ${line.seats} | ${Fmt.money(line.unitPrice)} | ${Fmt.money(line.total)}');
+  }
+  lines.addAll([
+    '',
+    'Subtotal: ${Fmt.money(invoice.subtotal)}',
+    'VAT ${(Invoice.vatRate * 100).round()}%: ${Fmt.money(invoice.vat)}',
+    'Total due: ${Fmt.money(invoice.total)}',
+  ]);
+  return lines.join('\n');
 }
 
 class _InvoiceDocument extends StatelessWidget {

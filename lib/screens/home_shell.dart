@@ -9,6 +9,7 @@ import 'dashboard_screen.dart';
 import 'drivers_screen.dart';
 import 'hours_screen.dart';
 import 'invoices_screen.dart';
+import 'reports_screen.dart';
 import 'routes_screen.dart';
 import 'tracking_screen.dart';
 
@@ -43,6 +44,8 @@ class _ShellBody extends StatelessWidget {
         return const HoursScreen();
       case AppTab.invoices:
         return const InvoicesScreen();
+      case AppTab.reports:
+        return const ReportsScreen();
       case AppTab.tracking:
         return const TrackingScreen();
     }
@@ -136,11 +139,16 @@ class _SideMenu extends StatelessWidget {
                             size: 22,
                           ),
                           const SizedBox(width: 12),
-                          Text(
-                            t.label,
-                            style: TextStyle(
-                              fontWeight: t == current ? FontWeight.w700 : FontWeight.w500,
-                              color: t == current ? AppColors.primary : const Color(0xFF34445A),
+                          // Expanded + ellipsis: long labels or large fonts never overflow the 240 px menu.
+                          Expanded(
+                            child: Text(
+                              t.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: t == current ? FontWeight.w700 : FontWeight.w500,
+                                color: t == current ? AppColors.primary : const Color(0xFF34445A),
+                              ),
                             ),
                           ),
                         ],
@@ -173,9 +181,13 @@ class _Brand extends StatelessWidget {
           child: const Icon(Icons.directions_bus_filled, color: Colors.white, size: 20),
         ),
         const SizedBox(width: 10),
-        const Text(
-          'RideLine',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary),
+        const Flexible(
+          child: Text(
+            'RideLine',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary),
+          ),
         ),
       ],
     );

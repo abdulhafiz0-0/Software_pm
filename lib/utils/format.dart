@@ -6,10 +6,20 @@ class Fmt {
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
+  static const _monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
   static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   /// 25 Oct 2026
   static String date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+  /// October 2026
+  static String monthYear(DateTime d) => '${_monthNames[d.month - 1]} ${d.year}';
+
+  /// 0.364 -> "36%"
+  static String percent(double fraction) => '${(fraction * 100).round()}%';
 
   /// Mon, 25 Oct
   static String shortDate(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';

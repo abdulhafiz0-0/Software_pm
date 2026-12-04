@@ -3,10 +3,35 @@
 All notable changes to RideLine are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
-match `version:` in `pubspec.yaml`. Add your change under **Unreleased** in the same PR that makes it,
-and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they apply.
+match `version:` in `pubspec.yaml`. Record pending changes under **Unreleased**. Keep that heading
+at the top even when it is empty: when publishing, add a new version heading with the date below it
+and move the entries there. Name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they
+apply.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-04
+
+### Added
+- Retain and restore each shuttle's last known location for up to five minutes, and indicate when
+  the location is no longer available (NFR-02).
+- CI/CD workflow (`.github/workflows/ci-cd.yml`): `flutter analyze` and `flutter test` on every
+  pull request and push to main, then the web app is deployed to GitHub Pages from main.
+
+### Fixed
+- The app did not compile after driver license expiry dates were added: the sample driver-hours
+  data still used the old `MockData.drivers` list.
+- Side-menu labels and the RideLine logo no longer overflow the 240 px menu, which failed the
+  dashboard widget test on Flutter 3.50.
+- Removed duplicate imports in the invoices and tracking screens (analyzer warnings).
+
+## [0.4.0] - 2026-12-04
+
+### Added
+- Monthly ridership report on a new **Reports** page (FR-05): rides, riders, seat occupancy and
+  cancellations for one month, with a line per route, rides per service day and rides by
+  department. Counted from seat bookings up to today; a month picker goes back to when the
+  first route started.
 
 ## [0.3.0] - 2026-12-04
 
@@ -59,7 +84,9 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulhafiz0-0/Software_pm/releases/tag/v0.1.0
