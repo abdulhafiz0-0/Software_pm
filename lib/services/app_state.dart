@@ -6,6 +6,7 @@ import '../utils/format.dart';
 import 'auth_service.dart';
 import 'compliance_service.dart';
 import 'invoice_service.dart';
+import 'ridership_report_service.dart';
 
 /// One line in the "Recent activity" feed on the dashboard.
 class ActivityItem {
@@ -61,7 +62,7 @@ class AppState extends ChangeNotifier {
   List<NotificationRecord> get notifications => List.unmodifiable(_notifications.reversed);
   List<ActivityItem> get activity => List.unmodifiable(_activity.reversed);
   List<Employee> get employees => MockData.employees;
-  List<Driver> get drivers => MockData.drivers;
+  List<Driver> get drivers => MockData.drivers(today);
 
   /// Today if shuttles run today, otherwise the next working day.
   /// (So the demo still shows data when presented on a weekend.)
@@ -365,6 +366,28 @@ class AppState extends ChangeNotifier {
     _log('Invoice ${invoice.number} generated: ${Fmt.money(invoice.total)}');
     notifyListeners();
     return invoice;
+  }
+
+  // ------------------------------------------------- ridership report FR-05
+  /// Ridership for the calendar month that contains [month], up to today.
+  RidershipReport ridershipReport(DateTime month) => RidershipReportService.build(
+        month: month,
+        today: today,
+        routes: _routes,
+        bookings: _bookings,
+        employees: employees,
+      );
+
+  /// Earliest month the report can show: the month the first route started,
+  /// but never later than the current month.
+  DateTime get firstReportMonth {
+    final current = DateTime(today.year, today.month, 1);
+    var first = current;
+    for (final r in _routes) {
+      final m = DateTime(r.startDate.year, r.startDate.month, 1);
+      if (m.isBefore(first)) first = m;
+    }
+    return first;
   }
 
   // ------------------------------------------------------ notifications FR-08

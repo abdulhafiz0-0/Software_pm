@@ -39,12 +39,13 @@ class MockData {
   ];
 
   // ---------------------------------------------------------------- drivers
-  static const List<Driver> drivers = [
+  static List<Driver> drivers(DateTime today) => [
     Driver(
       id: 'd1',
       name: 'Bekzod Karimov',
       phone: '+998 90 111 22 33',
       licenseNumber: 'AA 1234567',
+      licenseExpiresOn: DateTime(today.year, today.month, today.day + 10),
       vehicle: 'Isuzu Bogdan · 01 A 123 BA',
     ),
     Driver(
@@ -52,6 +53,7 @@ class MockData {
       name: 'Sherzod Aliyev',
       phone: '+998 91 222 33 44',
       licenseNumber: 'AB 2345678',
+      licenseExpiresOn: DateTime(today.year, today.month, today.day + 45),
       vehicle: 'Mercedes Sprinter · 01 B 456 CA',
     ),
     Driver(
@@ -59,6 +61,7 @@ class MockData {
       name: 'Akmal Rakhimov',
       phone: '+998 93 333 44 55',
       licenseNumber: 'AC 3456789',
+      licenseExpiresOn: DateTime(today.year, today.month, today.day - 4),
       vehicle: 'Isuzu Bogdan · 01 C 789 DA',
     ),
     Driver(
@@ -66,6 +69,7 @@ class MockData {
       name: 'Jasur Tursunov',
       phone: '+998 94 444 55 66',
       licenseNumber: 'AD 4567890',
+      licenseExpiresOn: DateTime(today.year, today.month, today.day + 30),
       vehicle: 'Hyundai County · 01 D 012 EA',
     ),
   ];

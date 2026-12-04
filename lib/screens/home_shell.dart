@@ -9,6 +9,7 @@ import 'dashboard_screen.dart';
 import 'drivers_screen.dart';
 import 'hours_screen.dart';
 import 'invoices_screen.dart';
+import 'reports_screen.dart';
 import 'routes_screen.dart';
 import 'tracking_screen.dart';
 
@@ -43,6 +44,8 @@ class _ShellBody extends StatelessWidget {
         return const HoursScreen();
       case AppTab.invoices:
         return const InvoicesScreen();
+      case AppTab.reports:
+        return const ReportsScreen();
       case AppTab.tracking:
         return const TrackingScreen();
     }
