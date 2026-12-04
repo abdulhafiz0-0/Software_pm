@@ -197,7 +197,7 @@ class MockData {
       final day = DateTime(today.year, today.month, today.day - back);
       if (day.weekday > 5) continue; // shuttles run Mon-Fri
 
-      for (final d in drivers) {
+      for (final d in drivers(today)) {
         double worked = 7.5;
         double rest = 16.5;
 

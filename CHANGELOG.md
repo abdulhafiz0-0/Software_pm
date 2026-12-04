@@ -11,6 +11,15 @@ and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they appl
 ### Added
 - Retain and restore each shuttle's last known location for up to five minutes, and indicate when
   the location is no longer available (NFR-02).
+- CI/CD workflow (`.github/workflows/ci-cd.yml`): `flutter analyze` and `flutter test` on every
+  pull request and push to main, then the web app is deployed to GitHub Pages from main.
+
+### Fixed
+- The app did not compile after driver license expiry dates were added: the sample driver-hours
+  data still used the old `MockData.drivers` list.
+- Side-menu labels and the RideLine logo no longer overflow the 240 px menu, which failed the
+  dashboard widget test on Flutter 3.50.
+- Removed duplicate imports in the invoices and tracking screens (analyzer warnings).
 
 ## [0.4.0] - 2026-12-04
 

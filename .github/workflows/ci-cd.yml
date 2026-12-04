@@ -5,6 +5,9 @@ on:
     branches: [main]
 permissions:
   contents: read
+env:
+  # Same version the team runs locally; bump it here when everyone upgrades.
+  FLUTTER_VERSION: '3.50.1'
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -13,11 +16,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.38.1'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
       - run: flutter pub get
+      # Infos (deprecations, style hints) are reported but do not fail the build;
+      # warnings and errors do.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
   deploy:
+    # Publishes the web app to GitHub Pages after tests pass on main.
+    # Needs Settings → Pages → Source set to "GitHub Actions" (repo admin).
     if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
@@ -25,15 +33,22 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    environment: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.38.1'
-      - run: flutter build web --base-href /Software_pm/
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter build web --release --base-href /Software_pm/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
-      - uses: actions/deploy-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5
