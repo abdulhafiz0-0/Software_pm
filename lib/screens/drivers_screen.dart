@@ -6,6 +6,7 @@ import '../services/app_state.dart';
 import '../services/compliance_service.dart';
 import '../services/nav_controller.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 import '../widgets/app_card.dart';
 import '../widgets/page_header.dart';
 import '../widgets/responsive_grid.dart';
@@ -69,6 +70,11 @@ class DriversScreen extends StatelessWidget {
     final state = context.watch<AppState>();
     final focus = context.read<NavController>().focusRouteId;
     final monday = ComplianceService.weekStart(state.today);
+    final expiringDrivers = state.drivers.where((driver) {
+      final expiry = Fmt.dateOnly(driver.licenseExpiresOn);
+      return expiry.difference(state.today).inDays <= 30;
+    }).toList()
+      ..sort((a, b) => a.licenseExpiresOn.compareTo(b.licenseExpiresOn));
 
     return PageBody(
       children: [
@@ -77,6 +83,38 @@ class DriversScreen extends StatelessWidget {
           subtitle: 'Assign a driver to each route, or switch drivers at any time.',
           requirementIds: ['FR-04'],
         ),
+        if (expiringDrivers.isNotEmpty) ...[
+          const Text('Expiring soon', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          AppCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
+                for (final driver in expiringDrivers)
+                  ListTile(
+                    leading: Icon(
+                      Fmt.dateOnly(driver.licenseExpiresOn).isBefore(state.today)
+                          ? Icons.error_outline
+                          : Icons.warning_amber_rounded,
+                      color: Fmt.dateOnly(driver.licenseExpiresOn).isBefore(state.today)
+                          ? AppColors.danger
+                          : AppColors.warning,
+                    ),
+                    title: Text(driver.name),
+                    subtitle: Text('License ${driver.licenseNumber} · Expires ${Fmt.date(driver.licenseExpiresOn)}'),
+                    trailing: Builder(builder: (context) {
+                      final days = Fmt.dateOnly(driver.licenseExpiresOn).difference(state.today).inDays;
+                      return StatusPill(
+                        days < 0 ? 'Expired' : days == 0 ? 'Expires today' : '$days days left',
+                        tone: days < 0 ? PillTone.danger : PillTone.warning,
+                      );
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         const Text('Routes', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         for (final r in state.routes) ...[

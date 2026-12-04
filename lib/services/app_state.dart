@@ -62,7 +62,7 @@ class AppState extends ChangeNotifier {
   List<NotificationRecord> get notifications => List.unmodifiable(_notifications.reversed);
   List<ActivityItem> get activity => List.unmodifiable(_activity.reversed);
   List<Employee> get employees => MockData.employees;
-  List<Driver> get drivers => MockData.drivers;
+  List<Driver> get drivers => MockData.drivers(today);
 
   /// Today if shuttles run today, otherwise the next working day.
   /// (So the demo still shows data when presented on a weekend.)
