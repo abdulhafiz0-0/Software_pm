@@ -5,6 +5,7 @@ class Driver {
   final String name;
   final String phone;
   final String licenseNumber;
+  final DateTime licenseExpiresOn;
   final String vehicle;
 
   const Driver({
@@ -12,6 +13,7 @@ class Driver {
     required this.name,
     required this.phone,
     required this.licenseNumber,
+    required this.licenseExpiresOn,
     required this.vehicle,
   });
 }
