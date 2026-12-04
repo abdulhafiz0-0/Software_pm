@@ -3,10 +3,11 @@
 All notable changes to RideLine are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers
-match `version:` in `pubspec.yaml`. Add your change under **Unreleased** in the same PR that makes it,
-and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they apply.
+match `version:` in `pubspec.yaml`. Record pending changes under **Unreleased**, then replace that
+heading with the release version and date when publishing. Name the requirement IDs (FR-xx, NFR-xx)
+or Jira key (RL-xx) where they apply.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-04
 
 ### Added
 - Retain and restore each shuttle's last known location for up to five minutes, and indicate when
@@ -71,7 +72,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...HEAD
+[0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.0...v0.2.0
