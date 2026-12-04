@@ -8,6 +8,11 @@ and name the requirement IDs (FR-xx, NFR-xx) or Jira key (RL-xx) where they appl
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+- Search box on Seat booking that filters the passenger list by employee name (FR-02).
+
 ## [0.2.0] - 2026-12-04
 
 Post-midterm fixes and repository tooling.
@@ -54,6 +59,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulhafiz0-0/Software_pm/releases/tag/v0.1.0
