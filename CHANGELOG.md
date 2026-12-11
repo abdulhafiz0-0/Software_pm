@@ -101,7 +101,7 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.6.0...HEAD
 [0.6.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
