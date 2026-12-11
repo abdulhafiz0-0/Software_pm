@@ -14,6 +14,7 @@ Run `flutter test`.
 | `test/services/ridership_report_test.dart` | FR-05 rides vs cancellations, month boundaries, month to date, occupancy, departments |
 | `test/widget_test.dart` | Login error, login → dashboard, license banner visible |
 | `test/reports_screen_test.dart` | FR-05 Reports page: current month, month picker limits, phone layout |
+| `test/routes_filter_test.dart` | FR-01 filter routes by date: weekdays, date range, first/last day |
 
 ## Manual test cases
 
@@ -43,6 +44,8 @@ Run `flutter test`.
 | TC-22 | FR-05 | Cancel a seat for today, open Reports | Rides one lower, Cancelled one higher | ☐ |
 | TC-23 | FR-05 | Press ‹ on Reports | Previous month shown; › goes back, but not past the current month | ☐ |
 | TC-24 | NFR-02 | Start a trip, pause it, and reopen Live tracking within 5 minutes; then wait over 5 minutes | Recent position is restored with its age; after expiry the shuttle marker is hidden and location is unavailable | ☐ |
+| TC-25 | FR-01 | On Routes, press **Filter by date** and pick a weekday inside the routes' dates | Only routes running that day are listed; chip shows the date and "N of M routes" | ☐ |
+| TC-26 | FR-01 | Filter routes by a Saturday or Sunday, then press **Show all routes** | "No routes on …" message; the full list comes back | ☐ |
 
 ## Bug log
 | # | Found by | Screen | Description | Severity | Status |
