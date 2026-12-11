@@ -5,6 +5,7 @@ enum AppTab {
   dashboard('Dashboard', Icons.space_dashboard_outlined, Icons.space_dashboard),
   routes('Routes', Icons.alt_route_outlined, Icons.alt_route),
   bookings('Seat booking', Icons.event_seat_outlined, Icons.event_seat),
+  employees('Employees', Icons.people_outline, Icons.people),
   drivers('Drivers', Icons.badge_outlined, Icons.badge),
   hours('Driver hours', Icons.schedule_outlined, Icons.schedule),
   invoices('Invoices', Icons.receipt_long_outlined, Icons.receipt_long),

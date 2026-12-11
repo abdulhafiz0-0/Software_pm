@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import 'bookings_screen.dart';
 import 'dashboard_screen.dart';
 import 'drivers_screen.dart';
+import 'employees_screen.dart';
 import 'hours_screen.dart';
 import 'invoices_screen.dart';
 import 'reports_screen.dart';
@@ -38,6 +39,8 @@ class _ShellBody extends StatelessWidget {
         return const RoutesScreen();
       case AppTab.bookings:
         return const BookingsScreen();
+      case AppTab.employees:
+        return const EmployeesScreen();
       case AppTab.drivers:
         return const DriversScreen();
       case AppTab.hours:

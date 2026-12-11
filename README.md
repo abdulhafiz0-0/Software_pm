@@ -51,6 +51,7 @@ flutter test
 | 7 | Invoice generated from bookings (button-triggered) | **FR-06** | `invoices_screen.dart` |
 | 8 | Live tracking map with a moving shuttle + rider notifications | FR-08 (simulated) | `tracking_screen.dart` |
 | 9 | Monthly ridership report: rides, riders and seat occupancy per route, rides per day and per department | **FR-05** | `reports_screen.dart` |
+| 10 | Employees: add, edit, search and delete the people who ride | FR-02 | `employees_screen.dart` |
 
 Full mapping to Jira tickets and tests: [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md)
 

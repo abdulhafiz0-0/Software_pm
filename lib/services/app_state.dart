@@ -54,6 +54,11 @@ class AppState extends ChangeNotifier {
   int _nextBookingId = 1;
   int _nextRouteId = 100;
 
+  final List<Employee> _employees = List.of(MockData.employees);
+
+  /// Deleted employees stay in [_employees] so past bookings and reports keep their name.
+  final Set<String> _deletedEmployeeIds = {};
+
   // ---------------------------------------------------------------- getters
   List<ShuttleRoute> get routes => List.unmodifiable(_routes);
   List<Booking> get bookings => List.unmodifiable(_bookings);
@@ -61,7 +66,7 @@ class AppState extends ChangeNotifier {
   List<Invoice> get invoices => List.unmodifiable(_invoices.reversed);
   List<NotificationRecord> get notifications => List.unmodifiable(_notifications.reversed);
   List<ActivityItem> get activity => List.unmodifiable(_activity.reversed);
-  List<Employee> get employees => MockData.employees;
+  List<Employee> get employees => _employees.where((e) => !_deletedEmployeeIds.contains(e.id)).toList();
   List<Driver> get drivers => MockData.drivers(today);
 
   /// Today if shuttles run today, otherwise the next working day.
@@ -97,7 +102,7 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Employee employeeById(String id) => employees.firstWhere((e) => e.id == id);
+  Employee employeeById(String id) => _employees.firstWhere((e) => e.id == id);
 
   Driver? driverById(String? id) {
     if (id == null) return null;
@@ -156,6 +161,60 @@ class AppState extends ChangeNotifier {
     _routes.removeWhere((r) => r.id == routeId);
     _bookings.removeWhere((b) => b.routeId == routeId);
     _log('Route deleted: ${route.name}');
+    notifyListeners();
+  }
+
+  // -------------------------------------------------------------- employees
+  /// Adds an employee ([id] null) or edits one. Returns null or an error message.
+  String? saveEmployee({
+    String? id,
+    required String name,
+    required String department,
+    required String phone,
+    required String email,
+  }) {
+    name = name.trim();
+    department = department.trim();
+    phone = phone.trim();
+    email = email.trim();
+    if (name.isEmpty || department.isEmpty || phone.isEmpty) {
+      return 'Name, department and phone are required.';
+    }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return 'Enter a valid email address.';
+    if (employees.any((e) => e.id != id && e.email.toLowerCase() == email.toLowerCase())) {
+      return 'Another employee already uses this email.';
+    }
+
+    final employee = Employee(
+      id: id ?? 'e${_employees.length + 1}',
+      name: name,
+      department: department,
+      phone: phone,
+      email: email,
+    );
+    if (id == null) {
+      _employees.add(employee);
+    } else {
+      final i = _employees.indexWhere((e) => e.id == id);
+      if (i < 0) return 'Employee not found.';
+      _employees[i] = employee;
+    }
+    _log('Employee ${id == null ? 'added' : 'updated'}: $name');
+    notifyListeners();
+    return null;
+  }
+
+  /// Removes an employee and frees their seats from today on (FR-03).
+  void deleteEmployee(String id) {
+    if (!employees.any((e) => e.id == id)) return;
+    final upcoming = _bookings
+        .where((b) => b.isActive && b.employeeId == id && !b.date.isBefore(today))
+        .toList();
+    for (final b in upcoming) {
+      cancelBooking(b.id);
+    }
+    _deletedEmployeeIds.add(id);
+    _log('Employee deleted: ${employeeById(id).name}');
     notifyListeners();
   }
 
@@ -375,7 +434,7 @@ class AppState extends ChangeNotifier {
         today: today,
         routes: _routes,
         bookings: _bookings,
-        employees: employees,
+        employees: _employees,
       );
 
   /// Earliest month the report can show: the month the first route started,

@@ -10,6 +10,12 @@ apply.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+### Added
+- **Employees** page: HR can add, edit, search and delete employees. Deleting frees the person's
+  seats from today on; past bookings and reports keep their name (FR-02, FR-03).
+
 ## [0.6.0] - 2026-12-11
 
 ### Added
@@ -101,7 +107,8 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v.0.6.0...v0.7.0
 [0.6.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
