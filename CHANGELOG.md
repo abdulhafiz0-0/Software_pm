@@ -10,6 +10,13 @@ apply.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+### Added
+- **Weekly summary** on Driver hours: the team's total for the selected week, then one card per
+  driver (most hours first) with the week total against the 40 h limit, days worked, average
+  hours per day and hours left. Cards turn amber near the limit and red over it (FR-07, NFR-03, KAN-43).
+
 ## [0.7.0] - 2026-12-11
 
 ### Added
@@ -107,8 +114,9 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.7.0...HEAD
-[0.7.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v.0.6.0...v0.7.0
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0

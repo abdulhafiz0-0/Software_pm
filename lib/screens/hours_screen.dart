@@ -11,6 +11,57 @@ import '../widgets/page_header.dart';
 import '../widgets/responsive_grid.dart';
 import '../widgets/status_pill.dart';
 
+/// One driver's totals for one week (Mon–Sun), shown in the weekly summary
+/// on the Driver hours screen (FR-07, NFR-03).
+class DriverWeekSummary {
+  final Driver driver;
+  final double totalHours;
+
+  /// Days with more than 0 hours logged.
+  final int daysWorked;
+
+  const DriverWeekSummary({required this.driver, required this.totalHours, required this.daysWorked});
+
+  /// Builds the summary for [driver] in the week starting [monday].
+  factory DriverWeekSummary.of(List<HoursEntry> entries, Driver driver, DateTime monday) {
+    final sunday = DateTime(monday.year, monday.month, monday.day + 6);
+    final workedDays = entries
+        .where((e) => e.driverId == driver.id && e.hoursWorked > 0)
+        .where((e) => !e.date.isBefore(monday) && !e.date.isAfter(sunday))
+        .map((e) => Fmt.dateOnly(e.date))
+        .toSet();
+    return DriverWeekSummary(
+      driver: driver,
+      totalHours: ComplianceService.weeklyHours(entries, driver.id, monday),
+      daysWorked: workedDays.length,
+    );
+  }
+
+  /// Average hours per worked day (0 if nothing was logged).
+  double get averagePerDay => daysWorked == 0 ? 0 : totalHours / daysWorked;
+
+  /// Hours left before the weekly limit. Negative = over the limit.
+  double get hoursLeft => ComplianceService.maxWeeklyHours - totalHours;
+
+  bool get isOverLimit => totalHours > ComplianceService.maxWeeklyHours;
+
+  /// 90 % of the weekly limit or more, but not over it.
+  bool get isNearLimit => !isOverLimit && totalHours >= ComplianceService.maxWeeklyHours * 0.9;
+
+  /// Share of the weekly limit used, e.g. 0.75 for 30 of 40 h. Can be above 1.
+  double get limitShare => totalHours / ComplianceService.maxWeeklyHours;
+}
+
+/// Weekly summary for every driver, most hours first (ties by name).
+List<DriverWeekSummary> weeklySummaries(List<HoursEntry> entries, List<Driver> drivers, DateTime monday) {
+  final result = [for (final d in drivers) DriverWeekSummary.of(entries, d, monday)];
+  result.sort((a, b) {
+    final byHours = b.totalHours.compareTo(a.totalHours);
+    return byHours != 0 ? byHours : a.driver.name.compareTo(b.driver.name);
+  });
+  return result;
+}
+
 /// Driver working-hours log (FR-07) with legal-limit warnings (NFR-03).
 class HoursScreen extends StatefulWidget {
   const HoursScreen({super.key});
@@ -237,6 +288,12 @@ class _HoursScreenState extends State<HoursScreen> {
           ),
         ),
         const SizedBox(height: 18),
+        _WeekSummary(
+          key: const Key('week_summary'),
+          summaries: weeklySummaries(state.hours, state.drivers, monday),
+          rangeLabel: '${Fmt.shortDate(monday)} – ${Fmt.shortDate(friday)}',
+        ),
+        const SizedBox(height: 18),
         ResponsiveGrid(
           minItemWidth: 240,
           children: [
@@ -307,6 +364,139 @@ class _HoursScreenState extends State<HoursScreen> {
             style: TextStyle(
               color: (overDay || shortRest) ? AppColors.danger : null,
               fontWeight: (overDay || shortRest) ? FontWeight.w800 : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Weekly summary" section: team total + one card per driver with the
+/// week's total against the weekly limit.
+class _WeekSummary extends StatelessWidget {
+  final List<DriverWeekSummary> summaries;
+  final String rangeLabel;
+  const _WeekSummary({super.key, required this.summaries, required this.rangeLabel});
+
+  @override
+  Widget build(BuildContext context) {
+    final teamTotal = summaries.fold(0.0, (sum, s) => sum + s.totalHours);
+    final overCount = summaries.where((s) => s.isOverLimit).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Weekly summary', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text(rangeLabel, style: const TextStyle(color: AppColors.textMuted)),
+            StatusPill(
+              'Team total ${teamTotal.toStringAsFixed(1)} h · ${summaries.length} drivers',
+              tone: PillTone.info,
+              icon: Icons.groups_outlined,
+            ),
+            if (overCount > 0)
+              StatusPill('$overCount over the weekly limit', tone: PillTone.danger, icon: Icons.warning_amber),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ResponsiveGrid(
+          minItemWidth: 240,
+          children: [for (final s in summaries) _DriverSummaryCard(summary: s)],
+        ),
+      ],
+    );
+  }
+}
+
+class _DriverSummaryCard extends StatelessWidget {
+  final DriverWeekSummary summary;
+  const _DriverSummaryCard({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final limit = ComplianceService.maxWeeklyHours.toStringAsFixed(0);
+    final color = s.isOverLimit
+        ? AppColors.danger
+        : s.isNearLimit
+            ? AppColors.warning
+            : AppColors.accent;
+
+    final pill = s.isOverLimit
+        ? StatusPill('${(-s.hoursLeft).toStringAsFixed(1)} h over', tone: PillTone.danger, icon: Icons.warning_amber)
+        : s.isNearLimit
+            ? const StatusPill('Near limit', tone: PillTone.warning, icon: Icons.hourglass_bottom)
+            : const StatusPill('OK', tone: PillTone.ok, icon: Icons.check);
+
+    final details = s.daysWorked == 0
+        ? 'No hours logged'
+        : '${s.daysWorked} ${s.daysWorked == 1 ? 'day' : 'days'} worked · '
+            'avg ${s.averagePerDay.toStringAsFixed(1)} h/day';
+
+    final remaining = s.isOverLimit
+        ? 'Over the weekly limit by ${(-s.hoursLeft).toStringAsFixed(1)} h'
+        : '${s.hoursLeft.toStringAsFixed(1)} h left this week';
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.driver.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 8),
+              pill,
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${s.totalHours.toStringAsFixed(1)} h',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: s.isOverLimit ? AppColors.danger : null,
+                  ),
+                ),
+                TextSpan(
+                  text: '  / $limit h',
+                  style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: s.limitShare.clamp(0.0, 1.0).toDouble(),
+              minHeight: 8,
+              color: color,
+              backgroundColor: AppColors.border,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(details, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          const SizedBox(height: 2),
+          Text(
+            remaining,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: s.isOverLimit ? AppColors.danger : AppColors.textMuted,
             ),
           ),
         ],
