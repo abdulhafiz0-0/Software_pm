@@ -10,6 +10,13 @@ apply.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+### Added
+- **Filter by date** on Routes: pick a day to list only the routes that run then (inside the
+  route's dates and on one of its weekdays), with the number of matching routes. Clear the filter
+  from the date chip or **Show all routes** (FR-01, KAN-42).
+
 ## [0.5.1] - 2026-12-04
 
 ### Added
@@ -94,7 +101,8 @@ Midterm prototype: one complete organizer path running on in-memory sample data
 - Docs: README, architecture, security notes, demo script, requirements traceability,
   team split and test plan.
 
-[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/abdulhafiz0-0/Software_pm/compare/v0.3.0...v0.4.0
