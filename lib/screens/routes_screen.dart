@@ -13,9 +13,39 @@ import '../widgets/responsive_grid.dart';
 import '../widgets/status_pill.dart';
 import 'route_form_screen.dart';
 
+/// Routes from [routes] that run on [day]: the day is inside the route's
+/// date range and on one of its weekdays (FR-01). Keeps the original order.
+List<ShuttleRoute> routesRunningOn(List<ShuttleRoute> routes, DateTime day) =>
+    routes.where((r) => r.runsOn(day)).toList();
+
 /// List of shuttle routes + create / delete (FR-01).
-class RoutesScreen extends StatelessWidget {
+/// The organizer can filter the list to the routes that run on one date.
+class RoutesScreen extends StatefulWidget {
   const RoutesScreen({super.key});
+
+  @override
+  State<RoutesScreen> createState() => _RoutesScreenState();
+}
+
+class _RoutesScreenState extends State<RoutesScreen> {
+  /// Null = no filter, show every route.
+  DateTime? _filterDate;
+
+  Future<void> _pickFilterDate(DateTime today) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _filterDate ?? today,
+      firstDate: DateTime(2024),
+      lastDate: DateTime(2035),
+      helpText: 'Show routes running on',
+    );
+    if (picked != null && mounted) setState(() => _filterDate = Fmt.dateOnly(picked));
+  }
+
+  void _clearFilter() => setState(() => _filterDate = null);
+
+  /// "Sat, 5 Dec 2026"
+  static String _longDate(DateTime d) => '${Fmt.weekday(d.weekday)}, ${Fmt.date(d)}';
 
   Future<void> _openForm(BuildContext context) async {
     final created = await Navigator.of(context).push<ShuttleRoute>(
@@ -31,7 +61,9 @@ class RoutesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final routes = state.routes;
+    final allRoutes = state.routes;
+    final filterDate = _filterDate;
+    final routes = filterDate == null ? allRoutes : routesRunningOn(allRoutes, filterDate);
 
     return PageBody(
       children: [
@@ -40,6 +72,12 @@ class RoutesScreen extends StatelessWidget {
           subtitle: 'Shuttle routes between offices and pickup points.',
           requirementIds: const ['FR-01'],
           actions: [
+            OutlinedButton.icon(
+              key: const Key('filter_routes_date'),
+              onPressed: () => _pickFilterDate(state.today),
+              icon: const Icon(Icons.event),
+              label: Text(filterDate == null ? 'Filter by date' : 'Change date'),
+            ),
             FilledButton.icon(
               key: const Key('new_route'),
               onPressed: () => _openForm(context),
@@ -48,12 +86,53 @@ class RoutesScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (routes.isEmpty)
+        if (filterDate != null && allRoutes.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                InputChip(
+                  key: const Key('routes_date_chip'),
+                  avatar: const Icon(Icons.event, size: 18),
+                  label: Text('Runs on ${_longDate(filterDate)}'),
+                  onPressed: () => _pickFilterDate(state.today),
+                  onDeleted: _clearFilter,
+                  deleteButtonTooltipMessage: 'Clear date filter',
+                ),
+                Text(
+                  '${routes.length} of ${allRoutes.length} routes',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+        if (allRoutes.isEmpty)
           const AppCard(
             child: EmptyState(
               icon: Icons.alt_route,
               title: 'No routes yet',
               message: 'Create your first route with stops, dates and times.',
+            ),
+          )
+        else if (routes.isEmpty)
+          AppCard(
+            child: Column(
+              children: [
+                EmptyState(
+                  icon: Icons.event_busy,
+                  title: 'No routes on ${_longDate(filterDate!)}',
+                  message: 'No route runs on this day. Pick another date or clear the filter.',
+                ),
+                TextButton.icon(
+                  key: const Key('clear_routes_date'),
+                  onPressed: _clearFilter,
+                  icon: const Icon(Icons.close),
+                  label: const Text('Show all routes'),
+                ),
+              ],
             ),
           )
         else
