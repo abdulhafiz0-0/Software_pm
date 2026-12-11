@@ -10,6 +10,14 @@ apply.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+0.6.0 is already used by the published CI/CD fix release, so this one is 0.7.0.
+
+### Added
+- **Employees** page: HR can add, edit, search and delete employees. Deleting frees the person's
+  seats from today on; past bookings and reports keep their name (FR-02, FR-03).
+
 ## [0.5.1] - 2026-12-04
 
 ### Added
